@@ -1,0 +1,150 @@
+﻿<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101018">
+  <title>HANNES FILES — Countdown</title>
+  <style>
+    :root { color-scheme: dark; --bg:#030507; --panel:#0b111a; --line:#1a2934; --text:#f4f7fb; --muted:#84919b; --accent:#79cfff; --pink:#ff4fa3; --blue:#70c8ff; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; color:var(--text); background:radial-gradient(ellipse at 70% 48%,#092032 0,transparent 34%),radial-gradient(ellipse at 35% 45%,#111722 0,transparent 42%),var(--bg); font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; }
+    body::before { content:""; position:fixed; inset:0; pointer-events:none; background:linear-gradient(115deg,transparent 58%,#65caff08 100%); }
+    main { position:relative; width:min(calc(100% - 48px),1240px); min-height:100vh; margin:auto; padding:7vh 0 48px; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(390px,.95fr); grid-template-areas:"top panel" "ticker ticker" "gallery gallery" "footer footer"; align-content:center; align-items:center; column-gap:5vw; }
+    .top { grid-area:top; text-align:left; margin:0 0 28px }
+    .eyebrow { color:var(--blue); text-transform:uppercase; letter-spacing:.24em; font-size:.68rem; font-weight:850; text-shadow:0 0 18px #6be7ff55 }
+    h1 { display:flex; flex-direction:column; align-items:flex-start; font-size:clamp(4rem,9vw,8.5rem); line-height:.82; letter-spacing:-.085em; margin:24px 0 20px; overflow-wrap:anywhere; color:var(--text); font-weight:950; }
+    h1 .accent-word { color:var(--blue); }
+    .hero-portrait { margin:10px 0 18px; width:max-content; max-width:100%; padding:7px; background:#0b1118; border:1px solid #284253; box-shadow:0 12px 40px #0008; transform:rotate(-1deg); }
+    .hero-portrait img { display:block; width:auto; height:clamp(180px,28vh,285px); max-width:min(220px,60vw); object-fit:contain; }
+    .sub { color:var(--muted); margin:0 }
+    .ticker { grid-area:ticker; width:100vw; margin:10px 0 20px calc(50% - 50vw); padding:7px 0; overflow:hidden; color:#28516a; font:700 .62rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.2em; white-space:nowrap; text-transform:uppercase; }
+    .ticker-track { display:flex; width:max-content; animation:scroll 34s linear infinite; }
+    .ticker span { padding-right:3rem; }
+    @keyframes scroll { to { transform:translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) { .ticker-track { animation:none; width:auto; justify-content:center; white-space:normal; text-align:center; } .ticker span:not(:first-child) { display:none; } }
+    .panel { grid-area:panel; border:0; background:transparent; border-radius:0; padding:0; box-shadow:none; backdrop-filter:none }
+    .countdown { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(8px,1.5vw,20px); margin:0 0 16px }
+    .unit { text-align:left; padding:0; border:0; background:transparent; border-radius:0; box-shadow:none }
+    .num { display:block; color:var(--text); font-variant-numeric:tabular-nums; font-size:clamp(2rem,5.2vw,5.4rem); font-weight:500; letter-spacing:-.075em; line-height:1.03; text-shadow:none }
+    .label { display:block; color:var(--blue); font:700 .56rem/1.3 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.14em; text-transform:uppercase; margin-top:10px }
+    .date { text-align:left; color:#b5c2cc; font:500 .68rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-start; margin:20px 0 0 }
+    button,.pick { font:inherit; font-weight:750; border:0; border-radius:999px; padding:13px 20px; cursor:pointer; transition:transform .15s,filter .15s; }
+    button:hover,.pick:hover { transform:translateY(-2px); filter:brightness(1.08) }
+    button:focus-visible,.pick:focus-within { outline:3px solid white; outline-offset:3px }
+    .random { background:#e9f4fb; color:#071018; box-shadow:none }
+    .pick { background:#0b121a; border:1px solid #284253; color:var(--text); display:inline-flex; align-items:center; gap:9px; box-shadow:none }
+    input[type=file] { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden }
+    h2 { font-size:1.3rem; margin:0 0 6px }
+    .gallery { grid-area:gallery; margin-top:5vh }
+    .gallery-head { display:flex; align-items:end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:16px }
+    .hint,.status { margin:0; color:var(--muted); font-size:.9rem }
+    .status { margin-top:18px; text-align:center }
+    .viewer { display:grid; place-items:center; min-height:260px; overflow:hidden; background:#05080c; border:1px solid #1a2934; border-radius:4px; color:var(--muted); box-shadow:none }
+    .viewer img,.viewer video { display:block; max-width:100%; max-height:70vh; object-fit:contain }
+    .viewer audio { width:min(90%,560px) }
+    .viewer .empty { padding:30px; text-align:center }
+    .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; margin-top:16px }
+    .tile { appearance:none; padding:0; border-radius:14px; overflow:hidden; border:1px solid #ffffff18; background:#101522; color:var(--text); text-align:left; font-weight:500; box-shadow:0 10px 24px #0004 }
+    .tile:hover { border-color:#6be7ff99; box-shadow:0 0 24px #6be7ff20; }
+    .tile img,.tile .audio-tile,.tile .video-tile { width:100%; height:112px; display:grid; place-items:center; object-fit:cover; background:#242333; color:#d5d1e4; font-size:2rem }
+    .tile span { display:block; padding:9px 10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.82rem }
+    footer { grid-area:footer; color:var(--muted); font-size:.72rem; text-align:left; margin:22px 0 0; max-width:720px }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
+    @media(max-width:760px) { main { min-height:100vh; width:min(calc(100% - 36px),600px); padding:48px 0; grid-template-columns:1fr; grid-template-areas:"top" "panel" "ticker" "gallery" "footer"; column-gap:0; align-content:start; } .top{margin-bottom:20px} .panel{margin-bottom:12px} .ticker{margin:8px 0 20px calc(50% - 50vw)} h1{font-size:clamp(4rem,18vw,7rem)} .gallery{margin-top:24px} }
+    @media(max-width:430px) { .countdown{grid-template-columns:repeat(2,1fr);row-gap:16px}.actions>*{width:100%;justify-content:center} }
+  </style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="eyebrow">Jahreswechsel · 31.12.2026</div>
+    <h1><span>HANNES</span><span class="accent-word">FILES</span></h1>
+    <figure class="hero-portrait"><img src="hannes-files-portrait.png" alt="Foto unter dem Schriftzug HANNES FILES"></figure>
+    <p class="sub">Dein lokaler Medienplayer</p>
+  </header>
+  <div class="ticker" aria-label="Hannes Files · Bilder · Videos · Audios">
+    <div class="ticker-track" aria-hidden="true"><span>HANNES FILES · BILDER · VIDEOS · AUDIOS · LOKALE VORSCHAU ·</span><span>HANNES FILES · BILDER · VIDEOS · AUDIOS · LOKALE VORSCHAU ·</span><span>HANNES FILES · BILDER · VIDEOS · AUDIOS · LOKALE VORSCHAU ·</span><span>HANNES FILES · BILDER · VIDEOS · AUDIOS · LOKALE VORSCHAU ·</span></div>
+  </div>
+  <section class="panel" aria-label="Countdown">
+    <div class="countdown" aria-live="polite">
+      <div class="unit"><span class="num" id="days">—</span><span class="label">Tage</span></div>
+      <div class="unit"><span class="num" id="hours">—</span><span class="label">Stunden</span></div>
+      <div class="unit"><span class="num" id="minutes">—</span><span class="label">Minuten</span></div>
+      <div class="unit"><span class="num" id="seconds">—</span><span class="label">Sekunden</span></div>
+    </div>
+    <div class="date">Zieldatum: 31. Dezember 2026, 23:59 Uhr (deine Ortszeit)</div>
+    <div class="actions">
+      <button class="random" id="randomBtn" type="button">🎲 Zufälliges Medium</button>
+      <label class="pick">📁 Ordner mit Medien auswählen<input id="folderInput" type="file" webkitdirectory multiple accept="image/*,video/*,audio/*"></label>
+    </div>
+    <p class="status" id="status" role="status">Wähle einen Ordner, um Bilder, Videos und Audios hier anzusehen.</p>
+  </section>
+  <section class="gallery" aria-label="Mediengalerie">
+    <div class="gallery-head"><div><h2>Deine Galerie</h2><p class="hint">Die Dateien bleiben auf deinem Gerät und werden nicht hochgeladen.</p></div></div>
+    <div class="viewer" id="viewer"><div class="empty">Noch kein Medium ausgewählt.</div></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+  <footer>Bitte teile oder veröffentliche nur Medien, die dir gehören oder für die du die ausdrückliche Zustimmung aller betroffenen Personen hast.</footer>
+</main>
+<script>
+  const target = new Date(2026, 11, 31, 23, 59, 0, 0);
+  const input = document.querySelector('#folderInput');
+  const status = document.querySelector('#status');
+  const viewer = document.querySelector('#viewer');
+  const tiles = document.querySelector('#tiles');
+  let media = [];
+  let activeUrl = null;
+  let countdownExpired = false;
+  const pad = n => String(n).padStart(2, '0');
+  function updateCountdown() {
+    const remaining = Math.max(0, target.getTime() - Date.now());
+    const days = Math.floor(remaining / 86400000);
+    const hours = Math.floor((remaining % 86400000) / 3600000);
+    const minutes = Math.floor((remaining % 3600000) / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+    document.querySelector('#days').textContent = days;
+    document.querySelector('#hours').textContent = pad(hours);
+    document.querySelector('#minutes').textContent = pad(minutes);
+    document.querySelector('#seconds').textContent = pad(seconds);
+    if (remaining === 0 && !countdownExpired) {
+      countdownExpired = true;
+      document.querySelector('.date').textContent = 'Der Countdown ist abgelaufen.';
+      if (media.length) showFile(media[Math.floor(Math.random() * media.length)]);
+      else status.textContent = 'Countdown abgelaufen. Wähle einen Medienordner, dann kannst du zufällig durch die Dateien gehen.';
+    }
+  }
+  updateCountdown(); setInterval(updateCountdown, 1000);
+
+  function showFile(file) {
+    if (activeUrl) URL.revokeObjectURL(activeUrl);
+    activeUrl = URL.createObjectURL(file);
+    viewer.replaceChildren();
+    let el;
+    if (file.type.startsWith('image/')) { el = document.createElement('img'); el.alt = file.name; el.src = activeUrl; }
+    else if (file.type.startsWith('video/')) { el = document.createElement('video'); el.src = activeUrl; el.controls = true; el.playsInline = true; }
+    else { el = document.createElement('audio'); el.src = activeUrl; el.controls = true; }
+    viewer.append(el);
+    status.textContent = `Ausgewählt: ${file.name}`;
+  }
+  input.addEventListener('change', () => {
+    media = Array.from(input.files || []).filter(file => /^(image|video|audio)\//.test(file.type));
+    tiles.replaceChildren();
+    media.forEach(file => {
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'tile';
+      if (file.type.startsWith('image/')) { const img = document.createElement('img'); img.src = URL.createObjectURL(file); img.alt = ''; button.append(img); }
+      else { const badge = document.createElement('div'); badge.className = file.type.startsWith('video/') ? 'video-tile' : 'audio-tile'; badge.textContent = file.type.startsWith('video/') ? '▶' : '♫'; button.append(badge); }
+      const name = document.createElement('span'); name.textContent = file.name; button.append(name);
+      button.addEventListener('click', () => showFile(file)); tiles.append(button);
+    });
+    status.textContent = media.length ? `${media.length} Medien gefunden. Tippe auf ein Vorschaubild oder den Zufallsbutton.` : 'Keine unterstützten Bild-, Video- oder Audiodateien in diesem Ordner gefunden.';
+    if (media.length) showFile(media[countdownExpired ? Math.floor(Math.random() * media.length) : 0]);
+  });
+  document.querySelector('#randomBtn').addEventListener('click', () => {
+    if (!media.length) { status.textContent = 'Wähle zuerst einen Ordner mit Medien aus.'; return; }
+    showFile(media[Math.floor(Math.random() * media.length)]);
+  });
+</script>
+</body>
+</html>
